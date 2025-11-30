@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar Agendamento por CPF</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 40px; }
+        .container { background: #fff; padding: 20px; max-width: 400px; margin: auto; border-radius: 8px; }
+        input, button { width: 100%; padding: 10px; margin: 8px 0; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+
+    <script>
+        function mascaraCPF(campo) {
+            let v = campo.value.replace(/\D/g, '');
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            campo.value = v;
+        }
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <h2>Buscar Agendamentos pelo CPF</h2>
+
+    <form action="resultado_busca.php" method="GET">
+        <label>CPF:</label>
+        <input type="text" name="cpf" maxlength="14" oninput="mascaraCPF(this)" required>
+        <button type="submit">Buscar</button>
+    </form>
+
+    <br>
+    <a href="index.html">Voltar</a>
+</div>
+
+</body>
+</html>

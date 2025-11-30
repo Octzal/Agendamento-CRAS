@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Agendamento CRAS VILA SENHOR DOS PASSOS</title>
+
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 40px; }
+        .container { background: #fff; padding: 20px; max-width: 500px; margin: auto; border-radius: 8px; }
+        input, button, select { width: 100%; padding: 10px; margin: 8px 0; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background: #218838; }
+    </style>
+
+    <script>
+        function mascaraCPF(campo) {
+            let v = campo.value.replace(/\D/g, '');
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            campo.value = v;
+        }
+
+        const horariosFixos = [
+            "08:00", "09:00", "10:00", "11:00",
+            "13:00", "14:00", "15:00", "16:00", "17:00"
+        ];
+
+        function carregarHorarios() {
+            let dataSelecionada = document.getElementById("data_agendamento").value;
+            if (dataSelecionada === "") return;
+
+            fetch("horarios_ocupados.php?data=" + dataSelecionada)
+                .then(response => response.json())
+                .then(horariosOcupados => {
+                    let selectHora = document.getElementById("hora_agendamento");
+                    selectHora.innerHTML = "";
+
+                    horariosFixos.forEach(hora => {
+                        if (!horariosOcupados.includes(hora)) {
+                            let option = document.createElement("option");
+                            option.value = hora;
+                            option.textContent = hora;
+                            selectHora.appendChild(option);
+                        }
+                    });
+
+                    if (selectHora.options.length === 0) {
+                        let option = document.createElement("option");
+                        option.textContent = "Nenhum horário disponível";
+                        option.disabled = true;
+                        selectHora.appendChild(option);
+                    }
+                });
+        }
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <h2>Agendamento - CRAS Vila Senhor dos Passos</h2>
+
+    <form action="salvar_agendamento.php" method="POST">
+        
+        <label>Nome:</label>
+        <input type="text" name="nome" required>
+
+        <label>CPF:</label>
+        <input type="text" name="cpf" maxlength="14" oninput="mascaraCPF(this)" required>
+
+       <label>Data de Nascimento</label>
+        <input type="text" name="nascimento" required><br><br>
+
+
+        <label>Telefone:</label>
+        <input type="text" name="telefone">
+      
+         <label>Benefício:</label>
+        <select name="beneficio" required>
+            <option value="Bolsa Família">Bolsa Família</option>
+            <option value="BPC/LOAS">BPC/LOAS</option>
+            <option value="Beneficios sociais">Beneficios Sociais</option>
+            <option value="Outros">Outros</option>
+        </select><br><br>
+
+
+        <label>Data:</label>
+        <input type="date" id="data_agendamento" name="data_agendamento" onchange="carregarHorarios()" required>
+
+        <label>Horário:</label>
+        <select id="hora_agendamento" name="hora_agendamento" required>
+            <option value="">Selecione a data primeiro</option>
+        </select>
+
+        <button type="submit">Agendar</button>
+    </form>
+
+    <br>
+    <a href="listar_agendamentos.php">Ver agendamentos</a><br>
+    <a href="buscar_cpf.html">Buscar por CPF</a>
+</div>
+
+</body>
+</html>
